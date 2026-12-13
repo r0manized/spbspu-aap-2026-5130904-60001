@@ -1,5 +1,5 @@
-#include "complexquad.hpp"
-#include "rectangle.hpp"
+#include "../common/complexquad.hpp"
+#include "../common/rectangle.hpp"
 
 #include <cerrno>
 #include <cmath>
@@ -9,15 +9,13 @@
 #include <stdexcept>
 #include <string>
 
-namespace
-{
+namespace {
   constexpr double half = 0.5;
   constexpr std::size_t shape_count = 4;
 
   void deleteShapes(zakhvaev::Shape** shapes, std::size_t count)
   {
-    for (std::size_t i = 0; i < count; ++i)
-    {
+    for (std::size_t i = 0; i < count; ++i) {
       delete shapes[i];
       shapes[i] = nullptr;
     }
@@ -32,8 +30,7 @@ namespace
   void printShapesInfo(zakhvaev::Shape* const* shapes, std::size_t count)
   {
     double total_area = 0.0;
-    for (std::size_t i = 0; i < count; ++i)
-    {
+    for (std::size_t i = 0; i < count; ++i) {
       std::cout << "Shape " << (i + 1) << ":\n";
       std::cout << "Area: " << shapes[i]->getArea() << '\n';
       std::cout << "Frame rectangle: ";
@@ -45,8 +42,7 @@ namespace
 
   zakhvaev::rectangle_t getCombinedFrameRect(zakhvaev::Shape* const* shapes, std::size_t count)
   {
-    if (count == 0)
-    {
+    if (count == 0) {
       throw std::invalid_argument("No shapes");
     }
 
@@ -56,28 +52,23 @@ namespace
     double min_y = first.pos.y - (first.height * half);
     double max_y = first.pos.y + (first.height * half);
 
-    for (std::size_t i = 1; i < count; ++i)
-    {
+    for (std::size_t i = 1; i < count; ++i) {
       const zakhvaev::rectangle_t frame = shapes[i]->getFrameRect();
       const double left = frame.pos.x - (frame.width * half);
       const double right = frame.pos.x + (frame.width * half);
       const double bottom = frame.pos.y - (frame.height * half);
       const double top = frame.pos.y + (frame.height * half);
 
-      if (left < min_x)
-      {
+      if (left < min_x) {
         min_x = left;
       }
-      if (right > max_x)
-      {
+      if (right > max_x) {
         max_x = right;
       }
-      if (bottom < min_y)
-      {
+      if (bottom < min_y) {
         min_y = bottom;
       }
-      if (top > max_y)
-      {
+      if (top > max_y) {
         max_y = top;
       }
     }
@@ -87,8 +78,7 @@ namespace
 
   void scaleShapes(zakhvaev::Shape* const* shapes, std::size_t count, const zakhvaev::point_t& point, double factor)
   {
-    for (std::size_t i = 0; i < count; ++i)
-    {
+    for (std::size_t i = 0; i < count; ++i) {
       const zakhvaev::rectangle_t frame_before = shapes[i]->getFrameRect();
       shapes[i]->move(zakhvaev::point_t{0.0, 0.0});
       const zakhvaev::rectangle_t frame_after = shapes[i]->getFrameRect();
@@ -109,8 +99,7 @@ namespace
     errno = 0;
     char* end = nullptr;
     const double value = std::strtod(argument, &end);
-    if (errno == ERANGE || end == argument || *end != '\0' || !std::isfinite(value))
-    {
+    if (errno == ERANGE || end == argument || *end != '\0' || !std::isfinite(value)) {
       throw std::invalid_argument("Arguments must be finite numbers");
     }
     return value;
@@ -120,8 +109,7 @@ namespace
 int main(int argc, char* argv[])
 {
   zakhvaev::Shape* shapes[shape_count] = {};
-  try
-  {
+  try {
     const double rectangle_width = 2.0;
     const double rectangle_height = 3.0;
     const double second_rectangle_width = 4.0;
@@ -142,36 +130,28 @@ int main(int argc, char* argv[])
     std::cout << "Combined frame rectangle: ";
     printFrameRect(getCombinedFrameRect(shapes, shape_count));
 
-    std::string point_x;
-    std::string point_y;
-    std::string scale_factor;
-    if (argc == 1)
-    {
-      if (!(std::cin >> point_x >> point_y >> scale_factor))
-      {
+    std::string point_x{};
+    std::string point_y{};
+    std::string scale_factor{};
+    if (argc == 1) {
+      if (!(std::cin >> point_x >> point_y >> scale_factor)) {
         throw std::invalid_argument("Expected point coordinates and scale factor");
       }
-      std::string extra;
-      if (std::cin >> extra)
-      {
+      std::string extra{};
+      if (std::cin >> extra) {
         throw std::invalid_argument("Expected exactly three arguments");
       }
-    }
-    else if (argc == 4)
-    {
+    } else if (argc == 4) {
       point_x = argv[1];
       point_y = argv[2];
       scale_factor = argv[3];
-    }
-    else
-    {
+    } else {
       throw std::invalid_argument("Expected point coordinates and scale factor");
     }
 
     const zakhvaev::point_t point = {parseArgument(point_x.c_str()), parseArgument(point_y.c_str())};
     const double factor = parseArgument(scale_factor.c_str());
-    if (!(factor > 0.0))
-    {
+    if (!(factor > 0.0)) {
       throw std::invalid_argument("Scale factor must be positive");
     }
 
@@ -182,9 +162,7 @@ int main(int argc, char* argv[])
     std::cout << "Combined frame rectangle: ";
     printFrameRect(getCombinedFrameRect(shapes, shape_count));
     deleteShapes(shapes, shape_count);
-  }
-  catch (const std::exception& error)
-  {
+  } catch (const std::exception& error) {
     std::cerr << "Error: " << error.what() << '\n';
     deleteShapes(shapes, shape_count);
     return 1;
